@@ -15,7 +15,6 @@ import {
   ThumbsUp,
   CheckCircle,
   GraduationCap,
-  Radio,
 } from 'lucide-react';
 
 import {
@@ -201,33 +200,6 @@ const startScreenShare = async () => {
   }
 };
   const isTeacher = role === 'TEACHER';
-  const startReceiving = async () => {
-  if (receivePeerRef.current) return;
-
-  try {
-    setMediaError('');
-
-    console.log('Waiting to receive teacher stream...');
-
-    const peer = await receiveStream(roomId, (stream) => {
-      console.log('Teacher stream received!');
-
-      if (remoteVideoRef.current) {
-        remoteVideoRef.current.srcObject = stream;
-
-        remoteVideoRef.current.play().catch((error) => {
-          console.error('Video playback failed:', error);
-        });
-      }
-    });
-
-    receivePeerRef.current = peer;
-
-    console.log('Student connected to MediaMTX successfully!');
-  } catch (error) {
-    console.error('Unable to receive teacher stream:', error);
-  }
-};
 
 
 useEffect(() => {

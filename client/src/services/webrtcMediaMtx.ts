@@ -1,5 +1,6 @@
 
-const MEDIAMTX_URL = 'http://localhost:8889';
+const MEDIAMTX_URL =
+  import.meta.env.VITE_MEDIAMTX_URL || 'http://localhost:8889';
 
 async function waitForIceGathering(
   peer: RTCPeerConnection
