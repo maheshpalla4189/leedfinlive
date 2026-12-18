@@ -1,4 +1,4 @@
-app = "leedfinlive-mediamtx"
+app = "leedfinlive"
 primary_region = "sin"
 
 [build]
