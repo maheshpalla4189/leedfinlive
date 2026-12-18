@@ -202,37 +202,84 @@ const startScreenShare = async () => {
 };
   const isTeacher = role === 'TEACHER';
   const startReceiving = async () => {
+  if (receivePeerRef.current) return;
+
   try {
     setMediaError('');
 
-    // Connect to the teacher's stream through MediaMTX
+    console.log('Waiting to receive teacher stream...');
+
     const peer = await receiveStream(roomId, (stream) => {
+      console.log('Teacher stream received!');
+
       if (remoteVideoRef.current) {
         remoteVideoRef.current.srcObject = stream;
+
+        remoteVideoRef.current.play().catch((error) => {
+          console.error('Video playback failed:', error);
+        });
       }
     });
 
     receivePeerRef.current = peer;
 
+    console.log('Student connected to MediaMTX successfully!');
   } catch (error) {
     console.error('Unable to receive teacher stream:', error);
-
-    setMediaError(
-      error instanceof Error
-        ? error.message
-        : 'Unable to connect to the live class.'
-    );
   }
 };
 
-useEffect(() => {
-  if (isTeacher || !isLive) {
-    return;
-  }
 
-  startReceiving();
+useEffect(() => {
+  if (isTeacher || !isLive) return;
+
+  let cancelled = false;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const connect = async () => {
+    if (cancelled || receivePeerRef.current) return;
+
+    try {
+      setMediaError('');
+      console.log('Trying to receive teacher stream...');
+
+      const peer = await receiveStream(roomId, (stream) => {
+        if (!cancelled && remoteVideoRef.current) {
+          console.log('Teacher stream received!');
+
+          remoteVideoRef.current.srcObject = stream;
+
+          remoteVideoRef.current.play().catch((error) => {
+            console.error('Video playback failed:', error);
+          });
+        }
+      });
+
+      if (cancelled) {
+        peer.close();
+        return;
+      }
+
+      receivePeerRef.current = peer;
+      console.log('Student connected to MediaMTX successfully!');
+    } catch (error) {
+      if (cancelled) return;
+
+      console.warn('Teacher stream not available. Retrying in 3 seconds...', error);
+
+      retryTimer = setTimeout(connect, 3000);
+    }
+  };
+
+  void connect();
 
   return () => {
+    cancelled = true;
+
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+    }
+
     receivePeerRef.current?.close();
     receivePeerRef.current = null;
 
@@ -516,8 +563,8 @@ const handleAskDoubt = (e: React.FormEvent) => {
 )}
 
   {/* Camera disabled message */}
-  {!localStream && (
-    <div className="p-5 text-center">
+  {isTeacher && !localStream && (
+  <div className="p-5 text-center">
       <VideoOff
         size={48}
         className="mx-auto mb-4 text-slate-600"
