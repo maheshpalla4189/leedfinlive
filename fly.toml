@@ -1,0 +1,41 @@
+app = "leedfinlive-mediamtx"
+primary_region = "sin"
+
+[build]
+  dockerfile = "mediamtx/Dockerfile"
+
+[env]
+  MTX_WEBRTC = "true"
+  MTX_WEBRTCADDRESS = ":10000"
+  MTX_WEBRTCLOCALUDPADDRESS = "fly-global-services:8189"
+  MTX_WEBRTCLOCALTCPADDRESS = ""
+  MTX_WEBRTCIPSFROMINTERFACES = "false"
+  MTX_WEBRTCALLOWORIGINS = "*"
+  MTX_RTSP = "no"
+  MTX_RTMP = "no"
+  MTX_HLS = "no"
+  MTX_SRT = "no"
+  MTX_MOQ = "no"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 10000
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+[[services]]
+  protocol = "udp"
+  internal_port = 8189
+
+  [[services.ports]]
+    port = 8189

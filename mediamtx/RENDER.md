@@ -1,4 +1,6 @@
-# Deploying MediaMTX on Render
+# Legacy: Deploying MediaMTX on Render
+
+This guide is retained for the previous Render setup. For the Fly.io deployment, use [FLY.md](./FLY.md).
 
 Render's public web services expose HTTP, not MediaMTX's UDP ICE listener. This setup serves WHIP/WHEP signaling over Render's HTTPS endpoint and relays media through an external TURN service.
 
