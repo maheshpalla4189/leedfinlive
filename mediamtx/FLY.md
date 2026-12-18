@@ -24,37 +24,37 @@ Run these commands from the repository root in PowerShell:
 3. Allocate the dedicated IPv4 required for UDP. This is a billed address:
 
    ```powershell
-   fly ips allocate-v4 --app leedfinlive-mediamtx
-   fly ips list --app leedfinlive-mediamtx
+   fly ips allocate-v4 --app leedfinlive
+   fly ips list --app leedfinlive
    ```
 
 4. Set the IPv4 from the output as MediaMTX's advertised ICE host:
 
    ```powershell
-   fly secrets set MTX_WEBRTCADDITIONALHOSTS=YOUR_DEDICATED_IPV4 --app leedfinlive-mediamtx
+   fly secrets set MTX_WEBRTCADDITIONALHOSTS=YOUR_DEDICATED_IPV4 --app leedfinlive
    ```
 
 5. Deploy one Machine:
 
    ```powershell
-   fly deploy --ha=false --app leedfinlive-mediamtx
+   fly deploy --ha=false --app leedfinlive
    ```
 
 6. Check startup:
 
    ```powershell
-   fly status --app leedfinlive-mediamtx
-   fly logs --app leedfinlive-mediamtx
+   fly status --app leedfinlive
+   fly logs --app leedfinlive
    ```
 
-The app's HTTPS signaling URL is `https://leedfinlive-mediamtx.fly.dev`. If you chose a different app name, use that name instead.
+The app's HTTPS signaling URL is `https://leedfinlive.fly.dev`. If you chose a different app name, use that name instead.
 
 ## Frontend
 
 On the frontend's hosting service, set `VITE_MEDIAMTX_URL` to the HTTPS app URL and `VITE_WEBRTC_ICE_SERVERS` to a JSON ICE-server array, for example:
 
 ```text
-VITE_MEDIAMTX_URL=https://leedfinlive-mediamtx.fly.dev
+VITE_MEDIAMTX_URL=https://leedfinlive.fly.dev
 VITE_WEBRTC_ICE_SERVERS='[{"urls":"stun:stun.l.google.com:19302"}]'
 ```
 
