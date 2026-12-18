@@ -2,6 +2,45 @@
 const MEDIAMTX_URL =
   import.meta.env.VITE_MEDIAMTX_URL || 'http://localhost:8889';
 
+function isRTCIceServer(value: unknown): value is RTCIceServer {
+  if (typeof value !== 'object' || value === null || !('urls' in value)) {
+    return false;
+  }
+
+  const { urls } = value;
+  const validUrls =
+    (typeof urls === 'string' && urls.length > 0) ||
+    (Array.isArray(urls) &&
+      urls.length > 0 &&
+      urls.every((url) => typeof url === 'string' && url.length > 0));
+  const validUsername =
+    !('username' in value) || typeof value.username === 'string';
+  const validCredential =
+    !('credential' in value) || typeof value.credential === 'string';
+
+  return validUrls && validUsername && validCredential;
+}
+
+function isRTCIceServerArray(value: unknown): value is RTCIceServer[] {
+  return Array.isArray(value) && value.every(isRTCIceServer);
+}
+
+function getIceServers(): RTCIceServer[] {
+  const configuration = import.meta.env.VITE_WEBRTC_ICE_SERVERS;
+  if (!configuration) return [];
+
+  const parsed: unknown = JSON.parse(configuration);
+  if (!isRTCIceServerArray(parsed)) {
+    throw new Error(
+      'VITE_WEBRTC_ICE_SERVERS must be a JSON array of ICE server objects.'
+    );
+  }
+
+  return parsed;
+}
+
+const ICE_SERVERS = getIceServers();
+
 async function waitForIceGathering(
   peer: RTCPeerConnection
 ): Promise<void> {
@@ -61,7 +100,7 @@ export async function publishStream(
   stream: MediaStream,
   roomId: string
 ): Promise<RTCPeerConnection> {
-  const peer = new RTCPeerConnection();
+  const peer = new RTCPeerConnection({ iceServers: ICE_SERVERS });
 
   stream.getTracks().forEach((track) => {
     peer.addTrack(track, stream);
@@ -85,7 +124,7 @@ export async function receiveStream(
   roomId: string,
   onStream: (stream: MediaStream) => void
 ): Promise<RTCPeerConnection> {
-  const peer = new RTCPeerConnection();
+  const peer = new RTCPeerConnection({ iceServers: ICE_SERVERS });
 
   peer.addTransceiver('video', { direction: 'recvonly' });
   peer.addTransceiver('audio', { direction: 'recvonly' });
