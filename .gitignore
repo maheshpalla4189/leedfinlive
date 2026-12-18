@@ -1,0 +1,30 @@
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor settings
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# MediaMTX private keys
+mediamtx/*.key
+
+mediamtx/*.key
+mediamtx/*.crt
+mediamtx/*.exe
